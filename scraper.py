@@ -3,28 +3,6 @@ from bs4 import BeautifulSoup
 import requests
 import pandas as pd
 
-################
-URL = "https://www.betexplorer.com/soccer/england/premier-league/brighton-manchester-united/6DkGCi44/"
-
-driver = webdriver.Chrome()
-driver.get(URL)
-html = driver.page_source
-soup = BeautifulSoup(html, 'html.parser')
-driver.quit()
-
-table = soup.find('table', attrs={'class':"table-main h-mb15 sortable"})
-rows = table.find_all('tr')
-
-data = []
-for row in rows:
-    cols = row.find_all('td')
-    bet = [element.text for element in cols if element.text!='']
-    if len(bet)==4:
-        data.append(bet)
-bet_odds = pd.DataFrame(data,columns= ['Bookmaker','1','X','2'])
-bet_odds
-####################
-
 def scrape(sport, country, league, season):
     return scrape_URL(f"https://www.betexplorer.com/{sport}/{country}/{league}-{season}/results/", sport, country, league, season)
 
@@ -33,10 +11,6 @@ def scrape_URL(URL, sport, country, league, season):
     soup = BeautifulSoup(response.text, 'html.parser')
 
     items = soup.find_all('a', attrs={'class':'list-tabs__item__in'})
-    class_main = [el for el in items if 'Main' in el]
-    if len(class_main) > 0: # e se eu já estiver em Main?
-        stage = algo
-        return scrape_URL()
 
     table_matches = soup.find('table', attrs={'class':'table-main js-tablebanner-t js-tablebanner-ntb'})
     data = []
@@ -57,44 +31,112 @@ def scrape_URL(URL, sport, country, league, season):
         if utils:
             if len(utils) == 5:
                 utils.insert(3, '1000.0') # esportes que não têm empate
-            # utils.insert(esporte)
-            # utils.insert(liga)
-            # utils.insert(temporada)
+            utils.append(sport)
+            utils.append(league)
+            utils.append(season)
+
             data.append(utils)
-    return pd.DataFrame(data,columns=["Match","Result","1","X","2","Date"])
-    # return pd.DataFrame(data,columns=["Match","Result","1","X","2","Date","Sport","League","Season"])
+
+    df = pd.DataFrame(data,columns=["Match","Result","1","X","2","Date","Sport","League","Season"])
+
+    class_main = [el for el in items if ('Main' in el) | ('Group Stage' in el)]
+    if (len(class_main) > 0) & (('stage' in URL) == False): # não apenas playoffs
+        stage = class_main[0].get('href')
+        return pd.concat([df, scrape_URL(f"{URL}{stage}&month=all", sport, country, league, season)])
+    else:
+        return df
+
+def scrape_sport(sport, countries, leagues, seasons):
+    v = []
+    for i in range(len(countries)):
+        for season in seasons:
+            try:
+                v.append(scrape(sport, countries[i], leagues[i], season))
+            except:
+                print(sport, countries[i], leagues[i], season)
+    return pd.concat(v)
 
 
+sport = 'football'
+countries = ['europe', 'europe', 'england', 'spain', 'germany', 'italy', 'france']
+leagues = ['champions-league', 'champions-league-women', 'premier-league', 'laliga', 'bundesliga', 'serie-a', 'ligue-1']
+seasons = [f'{year}-{year + 1}' for year in range(2013, 2023)]
+df_fut = scrape_sport(sport, countries, leagues, seasons)
+df_fut.to_csv('data/fut.csv')
 
-URL = "https://www.betexplorer.com/football/england/premier-league-2022-2023/results/"
-URL = "https://www.betexplorer.com/volleyball/czech-republic/1-liga-women-2022-2023/results/"
-URL = "https://www.betexplorer.com/baseball/usa/mlb-2021/results/"
+sport = 'baseball'
+countries = ['usa']
+leagues = ['mlb']
+seasons = [str(year) for year in range(2013, 2023)]
+df_base = scrape_sport(sport, countries, leagues, seasons)
+df_base.to_csv('data/base.csv')
 
-teste = scrape(URL)
-teste2 = scrape(URL)
+sport = 'tennis'
+countries = ["atp-singles", "atp-singles", "atp-singles", "atp-singles", "wta-singles", "wta-singles", "wta-singles", "wta-singles"]
+leagues = ["wimbledon", "us-open", "australian-open", "french-open", "wimbledon", "us-open", "australian-open", "french-open"]
+seasons = [str(year) for year in range(2013, 2023)]
+df_ten= scrape_sport(sport, countries, leagues, seasons)
+df_ten.to_csv('data/ten.csv')
 
+sport = 'basketball'
+countries = ['usa']
+leagues = ['nba']
+seasons = [f'{year}-{year + 1}' for year in range(2012, 2023)]
+df_nba= scrape_sport(sport, countries, leagues, seasons)
 
-(sport, countries, leagues) = ("tennis", ["atp-singles", "atp-singles", "atp-singles", "atp-singles"], ["wimbledon", "us-open", "australian-open", "french-open"])
-(sport, countries, leagues) = ("tennis", ["wta-singles", "wta-singles", "wta-singles", "wta-singles"], ["wimbledon", "us-open", "australian-open", "french-open"])
+sport = 'basketball'
+countries = ['usa', 'world', 'world', 'world', 'world']
+leagues = ['wnba', 'olympic-games', 'olympic-games-women', 'world-cup', 'world-cup-women']
+seasons = [str(year) for year in range(2011, 2023)]
+df_wnba= scrape_sport(sport, countries, leagues, seasons)
 
-sport = "football"
-country = "england"
-league = "premier-league"
-season = "2022-2023"
-teste = scrape(sport, country, league, season)
+df_bask = pd.concat([df_nba, df_wnba])
+df_bask.to_csv('data/bask.csv')
 
-if sport in has_playoffs:
-    items = soup.find_all('a', attrs={'class':'list-tabs__item__in'})
-    # str = findfirst(x -> 'Main' in x, items)
-    # find href, copia pro URL
-    # return scrape() em URL alterado
+sport = 'hockey'
+countries = ['usa']
+leagues = ['nhl']
+seasons = [f'{year}-{year + 1}' for year in range(2013, 2023)]
+df_hock = scrape_sport(sport, countries, leagues, seasons)
+df_hock.to_csv('data/hock.csv')
 
+sport = 'volleyball'
+countries = ['world', 'world', 'world', 'world', 'world', 'world']
+leagues = ['world-league', 'world-grand-prix-women', 'olympic-games', 'olympic-games-women', 'nations-league', 'nations-league-women']
+seasons = [str(year) for year in range(2012, 2023)]
+df_wor = scrape_sport(sport, countries, leagues, seasons)
 
-<a href="?stage=vsOxxBj2" class="list-tabs__item__in">Main</a>
+sport = 'volleyball'
+countries = ['brazil', 'brazil', 'russia', 'turkey', 'italy', 'italy']
+leagues = ['superliga', 'superliga-women', 'superleague', 'sultanlar-ligi-women', 'superlega', 'serie-a1-women']
+seasons = [f'{year}-{year + 1}' for year in range(2013, 2023)]
+df_nat = scrape_sport(sport, countries, leagues, seasons)
 
+df_vol = pd.concat([df_wor, df_nat])
+df_vol.to_csv('data/vol.csv')
 
-'Main' in soup.find_all('a', attrs={'class':'list-tabs__item__in'})[5] 
+sport = 'handball'
+countries = ['world', 'world', 'world', 'world']
+leagues = ['olympic-games', 'olympic-games-women', 'world-championship', 'world-championship-women']
+seasons = [str(year) for year in range(2012, 2023)]
+df_wor = scrape_sport(sport, countries, leagues, seasons)
 
-[el for el in items if 'Main' in el]
+sport = 'handball'
+countries = ['europe', 'europe', 'germany']
+leagues = ['champions-league', 'champions-league-women', 'bundesliga']
+seasons = [f'{year}-{year + 1}' for year in range(2013, 2023)]
+df_eur = scrape_sport(sport, countries, leagues, seasons)
 
-# Copa do Mundo -> só tentar e desistir se não achar o link?
+df_hand = pd.concat([df_wor, df_eur])
+df_hand.to_csv('data/hand.csv')
+
+df_bei = pd.read_csv('data/base.csv')
+df_bas = pd.read_csv('data/bask.csv')
+df_fut = pd.read_csv('data/fut.csv')
+df_han = pd.read_csv('data/hand.csv')
+df_hoc = pd.read_csv('data/hock.csv')
+df_ten = pd.read_csv('data/ten.csv')
+df_vol = pd.read_csv('data/vol.csv')
+df_all = pd.concat([df_bei, df_bas, df_fut, df_han, df_hoc, df_ten, df_vol])
+
+df_all.to_csv('data/all_sports.csv', index = False)
