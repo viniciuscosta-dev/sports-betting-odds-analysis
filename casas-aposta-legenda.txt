@@ -1,0 +1,25 @@
+Quais casas de apostas:
+	- Bet365 (B365)
+	- Blue Square (BS)	# Sem Informação Suficiente
+	- Bet&Win (BW)
+	- Gamebookers (GB)	# Sem Informação Suficiente
+	- Interwetten (IW)
+	- Ladbrokes (LB)
+	- Pinnacle (PS)
+	- Sporting Odds (SO)	# Sem Informação 
+	- Sportingbet (SB)	# Sem Informação Suficiente
+	- Stan James (SJ)	# Sem Informação Suficiente
+	- Stanleybet (SY)	# Sem Informação
+	- VC Bet (VC)
+	- William Hill (WH)
+
+Cada um desses pode ser seguido de:
+	- A (Time Away ganhou)
+	- D (Empate)
+	- H (Time Home ganhou)
+
+
+Além disso temos:
+	- FTHG = Full Time Home Team Goals
+	- FTAG = Full Time Away Team Goals
+	- FTR  = Full Time Result (H=Home Win, D=Draw, A=Away Win) 
