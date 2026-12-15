@@ -1,105 +1,107 @@
 # Sports Betting Odds Analysis
 
-Análise exploratória de odds de casas de apostas em **7 esportes** (futebol, basquete, beisebol, hóquei, tênis, vôlei e handebol), com coleta própria via web scraping e visualizações em **Python (pandas, matplotlib, seaborn)** e **Julia (Plots.jl)**.
+Exploratory analysis of bookmaker odds across **7 sports** (football/soccer, basketball, baseball, hockey, tennis, volleyball and handball), with data collected through web scraping and visualizations in **Python (pandas, matplotlib, seaborn)** and **Julia (Plots.jl)**.
 
-Projeto acadêmico desenvolvido para a disciplina de **Visualização de Dados** da **PUC-Rio**, no período **2023.2**.
+Academic project developed for the **Data Visualization** course at **PUC-Rio**, in the **2023.2** term.
 
-> **Aviso:** este é um trabalho acadêmico de análise de dados. Nada aqui é recomendação de aposta ou de investimento.
+> **Disclaimer:** this is an academic data analysis project. Nothing here is betting or investment advice.
 
-![Lucro de estratégias naive por esporte](img/strats/conjunto.png)
+![Profit of naive strategies by sport](img/strats/conjunto.png)
 
-## Perguntas investigadas
+## Research questions
 
-### Esportes e ligas
-- Quais têm mais favoritos (pré-jogo)?
-- Quais têm mais zebras (pós-jogo, comparado às odds)?
-- Quanto se ganharia ou perderia com estratégias naive (apostar sempre no favorito, sempre na zebra, sempre no empate)?
-- Comparações entre competições masculinas e femininas e o fator casa.
+### Sports and leagues
+- Which ones have the most favorites (pre-game)?
+- Which ones have the most upsets (post-game, compared with the odds)?
+- How much money would you win or lose with naive strategies (always betting on the favorite, always on the underdog, always on the draw)?
+- Men's vs. women's competitions, and home advantage.
 
-### Casas de apostas (futebol europeu)
-- Com qual casa e qual estratégia naive se ganharia ou perderia mais dinheiro?
-- O quão parecidas são as odds das casas entre si (quais são mais correlacionadas)?
-- Qual casa tem a maior margem (o "roubo", ou *juice*) embutida nas odds?
+### Bookmakers (European football)
+- With which bookmaker and which naive strategy would you win or lose the most money?
+- How similar are the bookmakers' odds to each other (which ones are most correlated)?
+- Which bookmaker has the largest margin (the "juice", or vig) built into its odds?
 
-## Dados
+## Data
 
-| Arquivo | Origem | Conteúdo |
+| File | Source | Content |
 |---|---|---|
-| `data/fut.csv`, `bask.csv`, `base.csv`, `hock.csv`, `ten.csv`, `vol.csv`, `hand.csv` | [BetExplorer](https://www.betexplorer.com/), coletado com `scraper.py` | Resultados e odds médias (1 / X / 2) por partida, temporadas 2011–2023 |
-| `data/all_sports.csv` | Junção dos arquivos acima | Base única com os 7 esportes |
-| `data/football_data.csv`, `data/betfront.csv` | [European football (Kaggle)](https://www.kaggle.com/datasets/sashchernuh/european-football), exportado com `sql reader.py` | Resultados e odds de várias casas de apostas (Bet365, Pinnacle, William Hill etc.) nas ligas europeias |
+| `data/fut.csv`, `bask.csv`, `base.csv`, `hock.csv`, `ten.csv`, `vol.csv`, `hand.csv` | [BetExplorer](https://www.betexplorer.com/), collected with `scraper.py` | Results and average odds (1 / X / 2) per match, seasons 2011–2023 |
+| `data/all_sports.csv` | Merge of the files above | Single dataset with all 7 sports |
+| `data/football_data.csv`, `data/betfront.csv` | [European football (Kaggle)](https://www.kaggle.com/datasets/sashchernuh/european-football), exported with `sql reader.py` | Results and odds from several bookmakers (Bet365, Pinnacle, William Hill, etc.) in European leagues |
 
-- As siglas das casas de apostas em `football_data.csv` estão explicadas em [`casas-aposta-legenda.txt`](casas-aposta-legenda.txt).
-- Os dados foram coletados para fins exclusivamente acadêmicos. Os direitos sobre eles pertencem às respectivas fontes; consulte os termos de uso do BetExplorer e a licença do dataset no Kaggle antes de reutilizá-los.
-- `data/football_data.csv` tem cerca de 48 MB.
+- The bookmaker abbreviations used in `football_data.csv` are explained in [`casas-aposta-legenda.txt`](casas-aposta-legenda.txt) (in Portuguese).
+- The data was collected for academic purposes only. Rights to the data belong to its original sources; check BetExplorer's terms of use and the Kaggle dataset's license before reusing it.
+- `data/football_data.csv` is about 48 MB.
 
-## Estrutura
+## Project structure
 
 ```
 .
-├── scraper.py                     # coleta das odds no BetExplorer (7 esportes)
-├── sql reader.py                  # exporta a base SQLite do Kaggle para CSV
-├── script.jl                      # análise multiesporte e gráficos em Julia
-├── analysis-houses-soccer.ipynb   # análise das casas de apostas (futebol)
-├── analysis-bets.ipynb            # versão final das 3 perguntas sobre casas de apostas
-├── analysis-all.ipynb             # exploração inicial da base multiesporte
-├── analysis-baseball.ipynb        # exploração inicial do beisebol
-├── p*_*.xlsx                      # tabelas intermediárias geradas pelos notebooks
-├── data/                          # bases em CSV
-└── img/                           # gráficos gerados (PNG e HTML interativo)
-    ├── pregame/  postgame/  strats/   # gráficos do script em Julia
-    └── Vinicius/                      # gráficos dos notebooks em Python
+├── scraper.py                     # scrapes odds from BetExplorer (7 sports)
+├── sql reader.py                  # exports the Kaggle SQLite database to CSV
+├── script.jl                      # multi-sport analysis and charts in Julia
+├── analysis-houses-soccer.ipynb   # bookmaker analysis (football)
+├── analysis-bets.ipynb            # final version of the 3 bookmaker questions
+├── analysis-all.ipynb             # initial exploration of the multi-sport dataset
+├── analysis-baseball.ipynb        # initial exploration of baseball
+├── p*_*.xlsx                      # intermediate tables generated by the notebooks
+├── data/                          # CSV datasets
+└── img/                           # generated charts (PNG and interactive HTML)
+    ├── pregame/  postgame/  strats/   # charts from the Julia script
+    └── Vinicius/                      # charts from the Python notebooks
 ```
 
-## Como rodar
+The notebooks, code comments and chart labels are in Portuguese.
 
-### 1. Clonar e instalar as dependências Python
+## How to run
+
+### 1. Clone the repository and install the Python dependencies
 
 ```bash
 git clone https://github.com/viniciuscosta-dev/sports-betting-odds-analysis.git
 cd sports-betting-odds-analysis
 python -m venv .venv
-source .venv/Scripts/activate      # Windows (Git Bash); no Linux/macOS: source .venv/bin/activate
+source .venv/Scripts/activate      # Windows (Git Bash); on Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Notebooks de análise (Python)
+### 2. Analysis notebooks (Python)
 
-Os CSVs já estão no repositório, então não é preciso coletar nada para rodar as análises:
+The CSV files are already in the repository, so you don't need to collect anything to run the analyses:
 
 ```bash
 jupyter notebook
 ```
 
-Abra `analysis-houses-soccer.ipynb` ou `analysis-bets.ipynb` e rode todas as células. Os notebooks devem ser executados a partir da raiz do repositório, porque leem os arquivos em `data/`.
+Open `analysis-houses-soccer.ipynb` or `analysis-bets.ipynb` and run all cells. Run the notebooks from the repository root, since they read the files in `data/`.
 
-### 3. Análise multiesporte (Julia)
+### 3. Multi-sport analysis (Julia)
 
-Com o [Julia](https://julialang.org/downloads/) instalado, a partir da raiz do repositório:
+With [Julia](https://julialang.org/downloads/) installed, from the repository root:
 
 ```bash
 julia -e 'using Pkg; Pkg.add(["CSV", "DataFrames", "Plots", "StatsPlots", "Lighthouse", "PlotlyJS"])'
 julia script.jl
 ```
 
-Os gráficos são salvos em `img/pregame`, `img/postgame` e `img/strats`. Para gerar as versões interativas em HTML, descomente a linha `# plotly()` no início de `script.jl`.
+The charts are saved to `img/pregame`, `img/postgame` and `img/strats`. To generate the interactive HTML versions, uncomment the `# plotly()` line at the top of `script.jl`.
 
-### 4. (Opcional) Coletar os dados de novo
+### 4. (Optional) Collect the data again
 
-- **BetExplorer:** `python scraper.py` refaz a coleta e sobrescreve os CSVs em `data/`. A execução é longa (centenas de páginas) e depende da estrutura atual do site, que pode ter mudado desde 2023.
-- **Base do Kaggle:** baixe o `database.sqlite` do [dataset European football](https://www.kaggle.com/datasets/sashchernuh/european-football), coloque-o em `data/` e rode:
+- **BetExplorer:** `python scraper.py` runs the collection again and overwrites the CSV files in `data/`. It takes a long time (hundreds of pages) and depends on the site's current layout, which may have changed since 2023.
+- **Kaggle database:** download `database.sqlite` from the [European football dataset](https://www.kaggle.com/datasets/sashchernuh/european-football), place it in `data/` and run:
 
 ```bash
-python "sql reader.py"                       # ou: python "sql reader.py" caminho/para/database.sqlite
+python "sql reader.py"                       # or: python "sql reader.py" path/to/database.sqlite
 ```
 
-## Autores e contribuições
+## Authors and contributions
 
-| Autor | Contribuições |
+| Author | Contributions |
 |---|---|
-| **Pedro Hamacher** ([@PHamacher](https://github.com/PHamacher)) | Web scraper do BetExplorer para os 7 esportes (`scraper.py`), exportação da base SQLite (`sql reader.py`), montagem das bases em `data/` e análise multiesporte em Julia (`script.jl`): favoritos e zebras por esporte, lucro das estratégias naive, comparação pré e pós-jogo e matrizes de confusão (gráficos em `img/pregame`, `img/postgame` e `img/strats`). |
-| **Vinicius Costa** ([@viniciuscosta-dev](https://github.com/viniciuscosta-dev)) | Análise das casas de apostas no futebol europeu em Python (`analysis-houses-soccer.ipynb`, `analysis-bets.ipynb`): lucro das estratégias naive por casa, correlação entre as odds das casas e cálculo da margem ("roubo") de cada uma, com gráficos interativos (gráficos em `img/Vinicius`, tabelas `p*_*.xlsx` e legenda das casas). Também fez a exploração inicial da base multiesporte e do beisebol (`analysis-all.ipynb`, `analysis-baseball.ipynb`). |
+| **Pedro Hamacher** ([@PHamacher](https://github.com/PHamacher)) | BetExplorer web scraper for the 7 sports (`scraper.py`), export of the SQLite database (`sql reader.py`), building the datasets in `data/`, and the multi-sport analysis in Julia (`script.jl`): favorites and upsets by sport, profit of naive strategies, pre- vs. post-game comparison and confusion matrices (charts in `img/pregame`, `img/postgame` and `img/strats`). |
+| **Vinicius Costa** ([@viniciuscosta-dev](https://github.com/viniciuscosta-dev)) | Bookmaker analysis of European football in Python (`analysis-houses-soccer.ipynb`, `analysis-bets.ipynb`): profit of naive strategies by bookmaker, correlation between bookmakers' odds and each bookmaker's margin ("juice"), with interactive charts (charts in `img/Vinicius`, `p*_*.xlsx` tables and the bookmaker legend). Also did the initial exploration of the multi-sport and baseball data (`analysis-all.ipynb`, `analysis-baseball.ipynb`). |
 
-## Licença
+## License
 
-O código está sob a licença [MIT](LICENSE). Os dados pertencem às suas fontes originais (veja a seção [Dados](#dados)).
+The code is released under the [MIT License](LICENSE). The data belongs to its original sources (see the [Data](#data) section).
