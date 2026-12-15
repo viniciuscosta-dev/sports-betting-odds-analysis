@@ -1,0 +1,14 @@
+# Coleta de dados
+requests
+beautifulsoup4
+selenium
+
+# Análise (notebooks)
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+ipywidgets
+openpyxl
+jupyter

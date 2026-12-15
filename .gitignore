@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Julia
+Manifest.toml
+
+# Base SQLite original (baixe pelo link do README)
+*.sqlite
+*.sqlite3
+*.db
+
+# Drivers do Selenium
+chromedriver*
+geckodriver*
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

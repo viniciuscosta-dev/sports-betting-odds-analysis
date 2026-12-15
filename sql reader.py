@@ -1,19 +1,32 @@
-import sqlite3
-import csv
+"""Exporta as tabelas da base SQLite de futebol (Kaggle) para CSV.
 
-# Connect to the SQLite database
-conn = sqlite3.connect('C:/Users/pedrohamacher/Downloads/database.sqlite')
+Uso:
+    python "sql reader.py" [caminho/para/database.sqlite]
+
+Por padrão procura a base em data/database.sqlite e grava
+data/football_data.csv e data/betfront.csv.
+"""
+import csv
+import sqlite3
+import sys
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
+DB_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else DATA_DIR / "database.sqlite"
+
+if not DB_PATH.exists():
+    sys.exit(f"Base SQLite não encontrada em {DB_PATH}. Veja o README para baixá-la.")
+
+conn = sqlite3.connect(DB_PATH)
 cursor = conn.cursor()
 
-# Execute a query and fetch data
-cursor.execute('SELECT * FROM football_data')
-data = cursor.fetchall()
+for table in ("football_data", "betfront"):
+    cursor.execute(f"SELECT * FROM {table}")
+    out_path = DATA_DIR / f"{table}.csv"
+    with open(out_path, "w", newline="", encoding="UTF-8") as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([col[0] for col in cursor.description])
+        csv_writer.writerows(cursor.fetchall())
+    print(f"{table} -> {out_path}")
 
-# Write the data to a CSV file
-with open('Matérias PUC/23.2/Visu/data/football_data.csv', 'w', newline='', encoding='UTF-8') as csv_file:
-    csv_writer = csv.writer(csv_file)
-    csv_writer.writerow([i[0] for i in cursor.description])  # Write column headers
-    csv_writer.writerows(data)
-
-# Close the database connection
 conn.close()
